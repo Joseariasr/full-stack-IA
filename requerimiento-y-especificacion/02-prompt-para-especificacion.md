@@ -24,3 +24,4 @@ Justifica tu respuesta en cada rol
 -  Almacena el prompt mejorado en un nuevo archivo 05-prompt-mejorado.md en la sección ## Prompt mejorado
 
 - No ejecutes ninguno de los prompts
+```
