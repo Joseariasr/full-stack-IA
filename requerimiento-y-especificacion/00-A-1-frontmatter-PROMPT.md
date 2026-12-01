@@ -1,3 +1,14 @@
+---
+name: "00-A-1-frontmatter-PROMPT.md"
+description: "Define el encargo para crear un script Python que gestione el frontmatter de los documentos Markdown."
+creation: "2026-12-01 12:28:51.370629362 +0100"
+modified: "2026-12-01 12:28:51.370629362 +0100"
+status: in_review
+tags:
+  - javascript
+  - javascript/metadatos/frontmatter
+---
+
 # Prompt · Frontmatter para los documentos Markdown del proyecto
 
 Actúa como responsable de metadatos y desarrollador de herramientas en Python 3. Crea un script reproducible que añada o actualice el frontmatter de **todos los archivos con extensión `.md` del proyecto, y solo de esos archivos**. Los archivos `.html`, `.css`, `.js` y de cualquier otra extensión quedan fuera: nunca les añadas frontmatter YAML. Respeta las instrucciones del repositorio y no crees commits.
