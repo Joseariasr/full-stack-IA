@@ -27,9 +27,29 @@ VALID_STATUS = {
 }
 EXCLUDED_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
 
-# Descripciones y temas comprobados contra el contenido de estos diez documentos.
+# Descripciones y temas comprobados contra el contenido de estos documentos.
 # Un Markdown nuevo queda pendiente hasta añadir aquí sus metadatos: no se inventan.
 CATALOG = {
+    "2026-12-01-estado-y-continuacion.md": (
+        "Resume el estado del ejercicio y ofrece un prompt acotado para reanudarlo en otra sesión.",
+        ["javascript", "javascript/calculadora/continuacion"],
+    ),
+    "docs/index.md": (
+        "Adapta el plan documental ligero al ejercicio de la calculadora y enlaza sus fuentes vigentes.",
+        ["javascript", "javascript/calculadora/documentacion"],
+    ),
+    "kb/glosario-siglas-especificacion-software.md": (
+        "Explica siglas de especificación y documentación de software con sus usos habituales.",
+        ["javascript", "javascript/documentacion/glosario"],
+    ),
+    "kb/normas-iso-relacionadas-especificacion-software.md": (
+        "Inventaría normas ISO vigentes relacionadas con requisitos, calidad, pruebas y documentación.",
+        ["javascript", "javascript/documentacion/normas-iso"],
+    ),
+    "kb/plan-implantacion-documentacion-software.md": (
+        "Presenta alternativas para implantar documentación de software y su aplicación al ejercicio.",
+        ["javascript", "javascript/documentacion/planificacion"],
+    ),
     "requerimiento-y-especificacion/00-A-1-frontmatter-PROMPT.md": (
         "Define el encargo para crear un script Python que gestione el frontmatter de los documentos Markdown.",
         ["javascript", "javascript/metadatos/frontmatter"],
@@ -333,11 +353,35 @@ def inventory(root: Path) -> list[Path]:
     )
 
 
-def run(root: Path, mode: str, catalog: dict | None = None) -> tuple[dict[str, int], list[str]]:
+def select_file(root: Path, relative_file: Path) -> Path:
+    """Selecciona un único Markdown existente dentro del ámbito permitido."""
+    if relative_file.is_absolute() or ".." in relative_file.parts:
+        raise ValueError("--file debe ser una ruta relativa dentro de --root")
+    path = root
+    for part in relative_file.parts:
+        path /= part
+        if path.is_symlink():
+            raise ValueError("--file no puede apuntar a un enlace ni salir de --root")
+    resolved = path.resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError("--file no puede apuntar a un enlace ni salir de --root")
+    if resolved.suffix != ".md" or not resolved.is_file():
+        raise ValueError("--file debe señalar un archivo .md existente")
+    if any(part in EXCLUDED_DIRS for part in resolved.relative_to(root).parts[:-1]):
+        raise ValueError("--file apunta a una carpeta excluida")
+    return resolved
+
+
+def run(
+    root: Path, mode: str, catalog: dict | None = None,
+    relative_file: Path | None = None,
+) -> tuple[dict[str, int], list[str]]:
+    root = root.resolve()
     catalog = CATALOG if catalog is None else catalog
     counts = {"actualizados": 0, "correctos": 0, "pendientes": 0}
     warnings: list[str] = []
-    for path in inventory(root):
+    paths = [select_file(root, relative_file)] if relative_file is not None else inventory(root)
+    for path in paths:
         relative = path.relative_to(root).as_posix()
         if relative not in catalog:
             counts["pendientes"] += 1
@@ -387,12 +431,16 @@ def main() -> int:
     modes.add_argument("--apply", action="store_true", help="actualiza los archivos")
     modes.add_argument("--check", action="store_true", help="falla si hay metadatos pendientes")
     parser.add_argument("--root", type=Path, default=ROOT, help="carpeta a procesar")
+    parser.add_argument("--file", type=Path, help="procesa solo este .md, con ruta relativa a --root")
     args = parser.parse_args()
     mode = "apply" if args.apply else "check" if args.check else "dry-run"
     root = args.root.resolve()
     if not root.is_dir():
         parser.error(f"no existe la carpeta: {root}")
-    counts, _ = run(root, mode)
+    try:
+        counts, _ = run(root, mode, relative_file=args.file)
+    except ValueError as error:
+        parser.error(str(error))
     return int(counts["pendientes"] > 0 or mode == "check" and counts["actualizados"] > 0)
 
 
