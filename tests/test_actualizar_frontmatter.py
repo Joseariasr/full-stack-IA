@@ -63,6 +63,47 @@ class FrontmatterTests(unittest.TestCase):
         for suffix in ("html", "css", "js"):
             self.assertEqual((self.root / f"codigo.{suffix}").read_text(), "sin cambios")
 
+    def test_file_option_updates_only_the_selected_markdown(self) -> None:
+        selected = self.root / "nota.md"
+        other = self.root / "otra.md"
+        selected.write_text("# Nota\n", encoding="utf-8")
+        other.write_text("# Otra nota\n", encoding="utf-8")
+        original_other = other.read_bytes()
+        other_mtime = other.stat().st_mtime_ns
+        self.catalog["otra.md"] = (
+            "Describe otra nota.", ["javascript", "javascript/pruebas/otra"],
+        )
+
+        with patch.object(frontmatter, "CATALOG", self.catalog):
+            with patch.object(frontmatter, "read_times", return_value=(CREATION, MODIFIED, [])):
+                with patch("sys.argv", ["actualizar_frontmatter.py", "--root", str(self.root), "--apply", "--file", "nota.md"]):
+                    with redirect_stdout(io.StringIO()) as output:
+                        result = frontmatter.main()
+
+        self.assertEqual(result, 0)
+        self.assertIn("ACTUALIZADO nota.md", output.getvalue())
+        self.assertNotIn("otra.md", output.getvalue())
+        self.assertIn("name: \"nota.md\"", selected.read_text(encoding="utf-8"))
+        self.assertEqual(other.read_bytes(), original_other)
+        self.assertEqual(other.stat().st_mtime_ns, other_mtime)
+
+    def test_file_option_rejects_paths_outside_root(self) -> None:
+        (self.root / "nota.md").write_text("# Nota\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            frontmatter.select_file(self.root, Path("../nota.md"))
+        with self.assertRaises(ValueError):
+            frontmatter.select_file(self.root, Path("/tmp/nota.md"))
+        alias = self.root / "alias.md"
+        alias.symlink_to(self.root / "nota.md")
+        with self.assertRaises(ValueError):
+            frontmatter.select_file(self.root, Path("alias.md"))
+        subdir = self.root / "subdir"
+        subdir.mkdir()
+        (subdir / "nota.md").write_text("# Otra nota\n", encoding="utf-8")
+        (self.root / "carpeta_alias").symlink_to(subdir, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            frontmatter.select_file(self.root, Path("carpeta_alias/nota.md"))
+
     def test_existing_frontmatter_keeps_other_keys_comments_and_status(self) -> None:
         note = self.root / "nota.md"
         note.write_text(
