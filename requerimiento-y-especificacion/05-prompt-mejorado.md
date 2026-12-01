@@ -1,3 +1,14 @@
+---
+name: "05-prompt-mejorado.md"
+description: "Guía la elaboración de la especificación de la calculadora mediante preguntas, pruebas y aprobación de la arquitectura."
+creation: "2026-12-01 12:28:51.370629362 +0100"
+modified: "2026-12-01 12:28:51.370629362 +0100"
+status: in_review
+tags:
+  - javascript
+  - javascript/calculadora/especificacion
+---
+
 # Prompt para elaborar la especificación
 
 ## Prompt mejorado

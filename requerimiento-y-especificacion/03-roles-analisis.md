@@ -1,3 +1,14 @@
+---
+name: "03-roles-analisis.md"
+description: "Explica y justifica los roles aplicados al análisis del requerimiento de la calculadora."
+creation: "2026-12-01 12:28:51.370629362 +0100"
+modified: "2026-12-01 12:28:51.370629362 +0100"
+status: in_review
+tags:
+  - javascript
+  - javascript/calculadora/analisis
+---
+
 # Roles empleados en el análisis
 
 Estos roles son perspectivas que he aplicado al leer `01-requerimiento.md`; no representan un equipo de personas ni una implementación ya realizada.

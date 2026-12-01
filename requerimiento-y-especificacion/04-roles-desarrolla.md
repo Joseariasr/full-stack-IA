@@ -1,3 +1,14 @@
+---
+name: "04-roles-desarrolla.md"
+description: "Propone y justifica los roles para desarrollar la calculadora tras acordar los requisitos y la arquitectura."
+creation: "2026-12-01 12:28:51.370629362 +0100"
+modified: "2026-12-01 12:28:51.370629362 +0100"
+status: in_review
+tags:
+  - javascript
+  - javascript/calculadora/desarrollo
+---
+
 # Roles propuestos para el desarrollo
 
 Estos roles se aplicarían después de cerrar las preguntas de requisitos y obtener la aprobación de la arquitectura. Una misma persona o agente puede asumir varios.

@@ -1,3 +1,14 @@
+---
+name: "02-prompt-para-especificacion.md"
+description: "Recoge el prompt original para analizar el requerimiento y preparar una especificación con roles y criterios de arquitectura."
+creation: "2026-12-01 12:28:51.370629362 +0100"
+modified: "2026-12-01 12:28:51.370629362 +0100"
+status: in_review
+tags:
+  - javascript
+  - javascript/calculadora/especificacion
+---
+
 # Especificación
 
 ## Prompt usuario
